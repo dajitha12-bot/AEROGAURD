@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>AEROGUARD: GHOST ESCAPE — Fly • Survive • Escape</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hud.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/horror.css') }}" />
+</head>
+<body>
+    <!-- Fullscreen live 3D WebGL Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Subtle screen vignette for Slow-Mo / Boost / Low Fuel feedback -->
+    <div id="fxVignette" class="fx-vignette"></div>
+
+    <!-- Floating event toast (CLOSE CALL, RING BONUS, RESCUED!, POWER-UP!) -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- ==================== 1. MAIN MENU ==================== -->
+    <div id="screenMenu" class="screen-overlay active">
+        <div class="menu-top-bar">
+            <div class="stat-pill">
+                <span class="pill-icon">🪙</span>
+                <span id="menuTotalCoins">0</span>
+            </div>
+            <div class="stat-pill">
+                <span class="pill-icon">🏆</span>
+                <span>BEST <strong id="menuHighScore">0</strong></span>
+            </div>
+        </div>
+
+        <div class="menu-center">
+            <div class="title-badge">3D HORROR ESCAPE ADVENTURE</div>
+            <h1 class="game-title">AEROGUARD</h1>
+            <p class="ghost-subtitle">GHOST ESCAPE</p>
+            <p class="game-tagline">FLY • SURVIVE • CONQUER</p>
+
+            <div class="current-level-chip" id="menuCurrentLevelChip">
+                <span class="dot"></span>
+                <span id="menuCurrentLevelText">Level 1 — Haunted Airport</span>
+            </div>
+
+            <div class="loadout-bar">
+                <button id="chipCharacter" class="loadout-chip" title="Change Character">
+                    <img id="menuCharImg" src="/static/assets/ui/char_alex.png" alt="Pilot" />
+                    <span id="menuCharName">Alex</span>
+                </button>
+                <button id="chipAircraft" class="loadout-chip" title="Change Aircraft">
+                    <img id="menuPlaneImg" src="/static/assets/ui/plane_old.png" alt="Aircraft" />
+                    <span id="menuPlaneName">Old Escape Plane</span>
+                </button>
+            </div>
+
+            <div class="menu-actions">
+                <button id="btnPlay" class="arcade-btn primary large">
+                    <span>▶ PLAY</span>
+                </button>
+                <div class="menu-sub-actions">
+                    <button id="btnCharacters" class="arcade-btn secondary">
+                        <span>🧑 CHARACTERS</span>
+                    </button>
+                    <button id="btnAircraft" class="arcade-btn secondary">
+                        <span>✈ AIRCRAFT</span>
+                    </button>
+                    <button id="btnLevels" class="arcade-btn secondary">
+                        <span>🗺 LEVELS</span>
+                    </button>
+                    <button id="btnStory" class="arcade-btn secondary">
+                        <span>📖 STORY</span>
+                    </button>
+                    <button id="btnInstructions" class="arcade-btn secondary">
+                        <span>❓ GUIDE</span>
+                    </button>
+                    <button id="btnSettings" class="arcade-btn secondary">
+                        <span>⚙ SETTINGS</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-footer-hint">
+            <span>⌨ Arrows / WASD Move</span>
+            <span>␣ Space Boost</span>
+            <span>ESC Pause</span>
+            <span>📱 Touch Ready</span>
+        </div>
+    </div>
+
+    <!-- ==================== 2. TWO-CHAPTER LEVEL SELECTION (ALL 16 UNLOCKED) ==================== -->
+    <div id="screenLevels" class="screen-overlay modal-backdrop">
+        <div class="modal-panel wide">
+            <div class="modal-header">
+                <div>
+                    <h2>SELECT CHAPTER &amp; MISSION</h2>
+                    <p class="modal-subtitle">All 16 levels across both chapters are unlocked and playable immediately</p>
+                </div>
+                <button id="btnLevelsBack" class="icon-btn" aria-label="Back">✕</button>
+            </div>
+
+            <div class="chapter-section">
+                <div class="chapter-header ch1">
+                    <span class="chapter-tag">CHAPTER 1</span>
+                    <h3>GHOST ESCAPE</h3>
+                    <small>Levels 1–10 • Escape The Shadow</small>
+                </div>
+                <div id="levelsGridCh1" class="levels-grid"></div>
+            </div>
+
+            <div class="chapter-section ch2-wrap">
+                <div class="chapter-header ch2">
+                    <span class="chapter-tag ch2">CHAPTER 2</span>
+                    <h3>THE LOST SIGNAL</h3>
+                    <small>Levels 11–16 • Mystery of Flight 404</small>
+                    <span class="chapter-new-pill">NEW</span>
+                </div>
+                <div id="levelsGridCh2" class="levels-grid levels-grid-ch2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 3. GAMEPLAY HUD ==================== -->
+    <div id="screenHud" class="hud-layer">
+        <!-- Top Left: Score / Coins / High Score -->
+        <div class="hud-zone top-left">
+            <div class="hud-score-card">
+                <div class="hud-score-value" id="hudScore">0</div>
+                <div class="hud-score-meta">
+                    <span class="hud-mini-pill">🪙 <strong id="hudCoins">0</strong></span>
+                    <span class="hud-mini-pill">🏆 <strong id="hudHighScore">0</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Center: Level badge + Fuel Bar + Distance Bar -->
+        <div class="hud-zone top-center">
+            <div class="hud-level-row">
+                <span class="hud-level-badge" id="hudLevelBadge">LVL 1 • SKY CITY</span>
+                <span class="hud-ai-badge" id="hudAiBadge">AI: CRUISE</span>
+            </div>
+            <div class="fuel-bar-wrap" id="fuelBarWrap">
+                <span class="fuel-label">⛽ FUEL</span>
+                <div class="fuel-track">
+                    <div class="fuel-fill" id="hudFuelFill" style="width: 100%"></div>
+                </div>
+                <span class="fuel-pct" id="hudFuelPct">100%</span>
+            </div>
+            <div class="hud-ghost-wrap" id="hudGhostWrap">
+                <span class="ghost-bar-label">👻 SHADOW</span>
+                <div class="ghost-track">
+                    <div class="ghost-fill" id="hudGhostFill" style="width: 74%"></div>
+                </div>
+                <span class="fuel-pct" id="hudGhostPct">74m</span>
+            </div>
+            <div class="dist-chip">
+                <span id="hudDistance">0m</span>
+                <span id="hudSpeedBoostTag" class="boost-tag hidden">⚡ BOOST</span>
+            </div>
+        </div>
+
+        <!-- Top Right: Pause & Quick Audio -->
+        <div class="hud-zone top-right">
+            <button id="btnHudSound" class="hud-icon-btn" title="Toggle Sound">🔊</button>
+            <button id="btnPause" class="hud-icon-btn pause" title="Pause (ESC)">⏸</button>
+        </div>
+
+        <!-- Left Side: Compact Mission Progress Pills + Active Pilot -->
+        <div class="hud-zone mid-left">
+            <div class="mission-panel" id="hudMissionPanel"></div>
+            <div class="hud-pilot-chip" id="hudPilotChip">
+                <img id="hudPilotImg" src="/static/assets/ui/char_alex.png" alt="Pilot" />
+                <span id="hudPilotName">Alex</span>
+            </div>
+            <div class="hud-frag-chip hidden" id="hudFragChip">
+                <span>📡 FRAGMENTS</span>
+                <strong id="hudFragCount">0/1</strong>
+            </div>
+        </div>
+
+        <!-- Dynamic Wind Alert -->
+        <div id="hudWindAlert" class="wind-alert hidden">
+            <span id="hudWindArrow">💨</span>
+            <span id="hudWindText">CROSSWIND</span>
+        </div>
+
+        <!-- Bottom Center: Active Power-Up Timers -->
+        <div id="hudPowerups" class="hud-powerups"></div>
+
+        <!-- Mobile / Touch Controls -->
+        <div id="touchControls" class="touch-controls">
+            <div id="touchJoystick" class="touch-joystick">
+                <div id="joystickKnob" class="joystick-knob"></div>
+            </div>
+            <button id="btnTouchBoost" class="touch-boost-btn">
+                <span>⚡</span>
+                <small>BOOST</small>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 4. PAUSE MENU ==================== -->
+    <div id="screenPause" class="screen-overlay modal-backdrop">
+        <div class="modal-panel compact">
+            <h2 class="center-title">FLIGHT PAUSED</h2>
+            <p class="modal-subtitle center" id="pauseLevelName">Level 1 — Sky City</p>
+            <div class="quick-toggles">
+                <button id="pauseToggleSound" class="toggle-chip on">🔊 SFX ON</button>
+                <button id="pauseToggleMusic" class="toggle-chip on">🎵 MUSIC ON</button>
+            </div>
+            <div class="modal-btn-stack">
+                <button id="btnResume" class="arcade-btn primary">▶ RESUME</button>
+                <button id="btnRestart" class="arcade-btn secondary">↻ RESTART</button>
+                <button id="btnPauseLevels" class="arcade-btn secondary">🗺 LEVELS</button>
+                <button id="btnPauseMenu" class="arcade-btn ghost">⌂ MAIN MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 5. MISSION COMPLETE ==================== -->
+    <div id="screenComplete" class="screen-overlay modal-backdrop">
+        <div class="modal-panel compact victory">
+            <div class="victory-tag">MISSION ACCOMPLISHED!</div>
+            <h2 class="center-title" id="completeLevelTitle">Level 1 Complete</h2>
+            <div class="stars-row" id="completeStars">
+                <span class="star">★</span>
+                <span class="star">★</span>
+                <span class="star">★</span>
+            </div>
+            <div class="summary-grid">
+                <div class="summary-box"><span>SCORE</span><strong id="compScore">0</strong></div>
+                <div class="summary-box"><span>DISTANCE</span><strong id="compDist">0m</strong></div>
+                <div class="summary-box"><span>COINS</span><strong id="compCoins">0</strong></div>
+                <div class="summary-box"><span>BONUS</span><strong id="compBonus" class="gold">+0</strong></div>
+                <div class="summary-box"><span>RESCUES</span><strong id="compRescues">0</strong></div>
+                <div class="summary-box"><span>RINGS</span><strong id="compRings">0</strong></div>
+                <div class="summary-box hidden" id="compFragBox"><span>FRAGMENTS</span><strong id="compFrags" class="cyan">0/1</strong></div>
+            </div>
+            <div id="completeUnlockNote" class="unlock-note hidden">🔓 Next Level Unlocked!</div>
+            <div id="nextDestCard" class="next-dest-card hidden">
+                <img id="nextDestImg" src="/static/assets/backgrounds/level_2.jpg" alt="Next Destination" />
+                <div class="next-dest-info">
+                    <span class="next-dest-label" id="nextDestLabel">NEXT DESTINATION</span>
+                    <strong id="nextDestName">Dark Forest</strong>
+                    <small id="nextDestDesc">Fly onward to escape The Shadow!</small>
+                </div>
+            </div>
+            <div class="modal-btn-stack">
+                <button id="btnNextLevel" class="arcade-btn primary">▶ CONTINUE</button>
+                <button id="btnEndless" class="arcade-btn secondary">∞ CONTINUE FLYING</button>
+                <button id="btnCompleteLevels" class="arcade-btn ghost">🗺 LEVEL SELECT</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 6. GAME OVER ==================== -->
+    <div id="screenGameOver" class="screen-overlay modal-backdrop">
+        <div class="modal-panel compact gameover" id="gameOverPanel">
+            <img id="goGhostImg" class="caught-ghost-art hidden" src="/static/assets/ui/ghost_shadow.png" alt="The Shadow" />
+            <div class="gameover-tag" id="gameOverReason">AIRCRAFT DOWN</div>
+            <h2 class="center-title" id="gameOverTitle">GAME OVER</h2>
+            <p id="goCaughtMsg" class="caught-submsg hidden">The Shadow has caught you. Your escape mission has failed!</p>
+            <div id="newHighBadge" class="new-high-badge hidden">🏆 NEW HIGH SCORE!</div>
+            <div class="summary-grid">
+                <div class="summary-box"><span>LEVEL</span><strong id="goLevel">Lvl 1</strong></div>
+                <div class="summary-box"><span>FINAL SCORE</span><strong id="goScore">0</strong></div>
+                <div class="summary-box"><span>DISTANCE</span><strong id="goDist">0m</strong></div>
+                <div class="summary-box"><span>COINS</span><strong id="goCoins">0</strong></div>
+                <div class="summary-box" id="goCharBox"><span>CHARACTER</span><strong id="goChar">Alex</strong></div>
+                <div class="summary-box" id="goAirBox"><span>AIRCRAFT</span><strong id="goAircraft">Old Plane</strong></div>
+                <div class="summary-box" id="goRescuesBox"><span>RESCUES</span><strong id="goRescues">0</strong></div>
+            </div>
+            <div class="modal-btn-stack">
+                <button id="btnRetry" class="arcade-btn primary">↻ RETRY</button>
+                <button id="btnGoLevels" class="arcade-btn secondary">🗺 LEVELS</button>
+                <button id="btnGoMenu" class="arcade-btn ghost">⌂ MAIN MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 7. SETTINGS ==================== -->
+    <div id="screenSettings" class="screen-overlay modal-backdrop">
+        <div class="modal-panel compact">
+            <div class="modal-header">
+                <h2>SETTINGS</h2>
+                <button id="btnSettingsBack" class="icon-btn" aria-label="Close">✕</button>
+            </div>
+            <div class="settings-list">
+                <div class="setting-row">
+                    <span>🔊 Sound Effects</span>
+                    <button id="setSoundBtn" class="switch-btn on">ON</button>
+                </div>
+                <div class="setting-row">
+                    <span>🎵 Background Music</span>
+                    <button id="setMusicBtn" class="switch-btn on">ON</button>
+                </div>
+                <div class="setting-row">
+                    <span>🎮 Controls</span>
+                    <select id="setControlMode" class="arcade-select">
+                        <option value="both">Arrows + WASD + Touch</option>
+                        <option value="arrows">Arrow Keys Only</option>
+                        <option value="wasd">WASD Keys Only</option>
+                        <option value="touch">Touch Joystick Priority</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <span>✨ Graphics Quality</span>
+                    <select id="setGraphics" class="arcade-select">
+                        <option value="high">High (Shadows)</option>
+                        <option value="medium">Medium (Smooth)</option>
+                        <option value="low">Low (Battery Saver)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-btn-stack">
+                <button id="btnResetProgress" class="arcade-btn danger-ghost">🗑 RESET SAVED PROGRESS</button>
+                <button id="btnSettingsDone" class="arcade-btn primary">✓ DONE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== INSTRUCTIONS GUIDE ==================== -->
+    <div id="screenInstructions" class="screen-overlay modal-backdrop">
+        <div class="modal-panel medium">
+            <div class="modal-header">
+                <h2>FLIGHT MANUAL</h2>
+                <button id="btnGuideBack" class="icon-btn" aria-label="Close">✕</button>
+            </div>
+            <div class="guide-grid">
+                <div class="guide-card">
+                    <h3>🎮 Controls</h3>
+                    <p><strong>Desktop:</strong> Arrow Keys or WASD to steer up/down/left/right. Hold <strong>Space</strong> for Turbo Boost. Press <strong>ESC</strong> to Pause.</p>
+                    <p><strong>Mobile:</strong> Drag the left virtual joystick and hold the Boost button.</p>
+                </div>
+                <div class="guide-card">
+                    <h3>🎯 Objectives</h3>
+                    <p>Complete each level's 4 live mission chips: fly the target <strong>Distance</strong>, collect <strong>Coins</strong>, rescue <strong>Birds/Targets</strong>, and soar through <strong>Glowing Rings</strong>.</p>
+                </div>
+                <div class="guide-card">
+                    <h3>⚡ Power-Ups</h3>
+                    <ul class="guide-list">
+                        <li><span class="badge blue">SHIELD</span> Absorbs a crash safely</li>
+                        <li><span class="badge gold">MAGNET</span> Pulls nearby coins to you</li>
+                        <li><span class="badge orange">BOOST</span> Super speed & smashes hazards</li>
+                        <li><span class="badge green">EXTRA FUEL</span> Instant +62% refill</li>
+                        <li><span class="badge purple">SLOW-MO</span> Slows world speed to 52%</li>
+                    </ul>
+                </div>
+                <div class="guide-card">
+                    <h3>⛽ Fuel & Weather</h3>
+                    <p>Red fuel cans refill +36% fuel. Watch out for sandstorms, snow, lightning, and crosswinds that nudge your aircraft sideways!</p>
+                </div>
+            </div>
+            <div class="modal-btn-stack">
+                <button id="btnGuidePlay" class="arcade-btn primary">▶ GOT IT, LET'S FLY!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== STORY INTRO SCREEN ==================== -->
+    <div id="screenStory" class="screen-overlay story-backdrop">
+        <div class="story-panel">
+            <div class="title-badge">THE CURSE OF MIDNIGHT ISLAND</div>
+            <h2 class="game-title" style="font-size: clamp(2rem, 5vw, 3rem);">GHOST ESCAPE</h2>
+            <div class="story-cast-row">
+                <img src="/static/assets/ui/char_alex.png" alt="Alex" />
+                <img src="/static/assets/ui/char_emma.png" alt="Emma" />
+                <img src="/static/assets/ui/char_ryan.png" alt="Ryan" />
+                <img src="/static/assets/ui/char_sophia.png" alt="Sophia" />
+                <img src="/static/assets/ui/plane_old.png" class="story-plane" alt="Old Escape Plane" />
+                <img src="/static/assets/ui/ghost_shadow.png" class="story-ghost" alt="The Shadow" />
+            </div>
+            <div class="story-lines">
+                <p class="story-line">A group of friends visits an abandoned island at midnight. While exploring an old haunted building, they accidentally awaken an evil ghost called <strong>The Shadow</strong>.</p>
+                <p class="story-line">The ghost starts chasing them through the darkness. Desperate, the friends discover an abandoned airport and escape into the sky using an old propeller aircraft.</p>
+                <p class="story-line">But The Shadow follows them into the clouds. Now you must fly, avoid obstacles, collect fuel, and survive through <strong>10 haunted regions</strong> without getting caught.</p>
+                <p class="story-line accent">Your ultimate mission: reach the Final Rescue Airport and break the ghost’s curse!</p>
+            </div>
+            <div class="story-actions">
+                <button id="btnStorySkip" class="arcade-btn ghost">⏭ SKIP STORY</button>
+                <button id="btnStoryContinue" class="arcade-btn primary">▶ CHOOSE PILOT & ESCAPE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CHARACTER SELECTION (3D PREVIEW) ==================== -->
+    <div id="screenCharacters" class="screen-overlay modal-backdrop">
+        <div class="modal-panel wide">
+            <div class="modal-header">
+                <div>
+                    <h2>CHOOSE YOUR SURVIVOR</h2>
+                    <p class="modal-subtitle">Drag the 3D stage to rotate • Each hero grants a unique escape perk</p>
+                </div>
+                <button id="btnCharBack" class="icon-btn" aria-label="Close">✕</button>
+            </div>
+            <div class="hangar-layout">
+                <div class="preview-stage-card">
+                    <canvas id="charPreviewCanvas" class="preview-canvas"></canvas>
+                    <div class="preview-hint">↔ Drag to Rotate 3D Character</div>
+                    <div class="preview-details">
+                        <h3 id="charPrevName">Alex</h3>
+                        <div class="preview-role" id="charPrevRole">Brave Explorer</div>
+                        <p class="preview-desc" id="charPrevDesc"></p>
+                        <div class="preview-perk" id="charPrevPerk"></div>
+                    </div>
+                    <button id="btnSelectCharacter" class="arcade-btn primary" style="width:100%;margin-top:12px;">✓ SELECT CHARACTER</button>
+                </div>
+                <div id="charactersGrid" class="selector-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== AIRCRAFT SELECTION HANGAR (3D PREVIEW) ==================== -->
+    <div id="screenAircraft" class="screen-overlay modal-backdrop">
+        <div class="modal-panel wide">
+            <div class="modal-header">
+                <div>
+                    <h2>ESCAPE AIRCRAFT HANGAR</h2>
+                    <p class="modal-subtitle">Drag to inspect 3D models • Unlock stronger jets by completing levels or collecting coins</p>
+                </div>
+                <button id="btnAirBack" class="icon-btn" aria-label="Close">✕</button>
+            </div>
+            <div class="hangar-layout">
+                <div class="preview-stage-card">
+                    <canvas id="aircraftPreviewCanvas" class="preview-canvas"></canvas>
+                    <div class="preview-hint">↔ Drag to Rotate 3D Aircraft</div>
+                    <div class="preview-details">
+                        <h3 id="airPrevName">Old Escape Plane</h3>
+                        <div class="preview-role" id="airPrevRole">Vintage Island Escape</div>
+                        <p class="preview-desc" id="airPrevDesc"></p>
+                        <div class="preview-perk" id="airPrevAbility"></div>
+                        <div class="stat-bars" id="airPrevStats"></div>
+                    </div>
+                    <button id="btnSelectAircraft" class="arcade-btn primary" style="width:100%;margin-top:12px;">✓ EQUIP AIRCRAFT</button>
+                </div>
+                <div id="aircraftGrid" class="selector-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== GOOD ENDING (LEVEL 10 RESCUE AIRPORT) ==================== -->
+    <div id="screenGoodEnding" class="screen-overlay modal-backdrop">
+        <div class="modal-panel compact victory">
+            <div class="victory-tag">🌟 GOOD ENDING — CURSE BROKEN!</div>
+            <h2 class="center-title">RESCUE AIRPORT REACHED!</h2>
+            <div class="ending-good-art">
+                <img id="goodCharImg" src="/static/assets/ui/char_alex.png" alt="Survivor" />
+                <img id="goodPlaneImg" src="/static/assets/ui/plane_old.png" alt="Escape Plane" />
+            </div>
+            <p class="modal-subtitle center">You outran <strong>The Shadow</strong> across all 10 haunted skies, landed safely at the Final Rescue Airport, and shattered the midnight curse forever!</p>
+            <div class="summary-grid">
+                <div class="summary-box"><span>FINAL SCORE</span><strong id="goodScore">0</strong></div>
+                <div class="summary-box"><span>BONUS REWARD</span><strong id="goodBonus" class="gold">+0</strong></div>
+            </div>
+            <div class="modal-btn-stack">
+                <button id="btnGoodReplay" class="arcade-btn primary">↻ PLAY AGAIN</button>
+                <button id="btnGoodMenu" class="arcade-btn secondary">⌂ MAIN MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FLIGHT 404 CINEMATIC FINAL ENDING (LEVEL 16) ==================== -->
+    <div id="screenFlight404Ending" class="screen-overlay ending404-backdrop">
+        <div class="ending404-panel">
+            <div class="ending404-radio-tag">📡 FLIGHT 404 • FINAL TRANSMISSION</div>
+            <img class="ending404-plane" src="/static/assets/ui/plane_shadow.png" alt="Flight 404" />
+            <p class="ending404-quote" id="ending404Quote">&ldquo;Thank you for finding me. Now take my place.&rdquo;</p>
+            <div class="ending404-blackout" id="ending404TitleWrap">
+                <h2>FLIGHT 404 HAS FOUND ITS NEXT PILOT.</h2>
+                <p>Signal Decoded • Chapter 2 Complete</p>
+            </div>
+            <div class="summary-grid" style="max-width:340px;margin:14px auto;">
+                <div class="summary-box"><span>FINAL SCORE</span><strong id="end404Score">0</strong></div>
+                <div class="summary-box"><span>FRAGMENTS</span><strong id="end404Frags">0/3</strong></div>
+            </div>
+            <div class="story-actions">
+                <button id="btn404Replay" class="arcade-btn primary">↻ REPLAY</button>
+                <button id="btn404Levels" class="arcade-btn secondary">🗺 LEVEL SELECT</button>
+                <button id="btn404Menu" class="arcade-btn ghost">⌂ MAIN MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Local Three.js (100% offline-safe) -->
+    <script src="{{ url_for('static', filename='js/vendor/three.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/database.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/levels.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/hangar.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/ghost.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/chapter2.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/audio.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/missions.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/aircraft.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/coins.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/powerups.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/weather.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/obstacles.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/gameEngine.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

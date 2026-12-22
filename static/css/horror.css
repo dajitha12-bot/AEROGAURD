@@ -1,0 +1,611 @@
+/* AeroGuard: Ghost Escape — Additive Horror, Story, Hangar & Ending Styles */
+
+/* Menu Loadout Chips & Subtitle */
+.ghost-subtitle {
+    margin-top: 4px;
+    font-size: clamp(0.95rem, 2.5vw, 1.35rem);
+    font-weight: 900;
+    letter-spacing: 5px;
+    color: #e879f9;
+    text-shadow: 0 0 18px rgba(168, 85, 247, 0.9), 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+.loadout-bar {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+.loadout-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px 5px 6px;
+    border-radius: 999px;
+    background: rgba(18, 12, 38, 0.8);
+    border: 1px solid rgba(192, 132, 252, 0.55);
+    color: #f3e8ff;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.loadout-chip:hover {
+    transform: translateY(-1px);
+    border-color: #fde047;
+}
+.loadout-chip img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: rgba(168, 85, 247, 0.22);
+    padding: 2px;
+}
+
+/* HUD Shadow Proximity Bar & Pilot Chip */
+.hud-ghost-wrap {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(24, 10, 42, 0.82);
+    border: 1px solid rgba(192, 132, 252, 0.55);
+}
+.hud-ghost-wrap.danger {
+    border-color: #ef4444;
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.65);
+    animation: ghostPulseHud 0.48s ease-in-out infinite alternate;
+}
+@keyframes ghostPulseHud {
+    from { transform: scale(1); }
+    to { transform: scale(1.04); }
+}
+.ghost-bar-label {
+    font-size: 0.64rem;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    color: #e9d5ff;
+    white-space: nowrap;
+}
+.ghost-track {
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+}
+.ghost-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ef4444, #a855f7, #38bdf8);
+    transition: width 0.14s linear;
+}
+.ghost-fill.frozen {
+    background: linear-gradient(90deg, #22d3ee, #bae6fd);
+}
+
+.hud-pilot-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 6px;
+    padding: 4px 10px 4px 4px;
+    border-radius: 999px;
+    background: rgba(15, 10, 32, 0.78);
+    border: 1px solid rgba(192, 132, 252, 0.45);
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #f3e8ff;
+}
+.hud-pilot-chip img {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: rgba(168, 85, 247, 0.25);
+}
+
+/* Vignette Ghost Danger / Freeze / Invisible states */
+.fx-vignette.ghost-danger {
+    box-shadow: inset 0 0 130px rgba(168, 85, 247, 0.68), inset 0 0 60px rgba(239, 68, 68, 0.5);
+    animation: ghostPulseHud 0.55s ease-in-out infinite alternate;
+}
+.fx-vignette.invisible {
+    box-shadow: inset 0 0 100px rgba(103, 232, 249, 0.45);
+}
+
+/* Animated Story Intro Screen */
+.story-backdrop {
+    background: radial-gradient(circle at 50% 35%, rgba(68, 18, 102, 0.94) 0%, rgba(7, 8, 22, 0.98) 75%);
+    z-index: 35;
+}
+.story-panel {
+    width: min(860px, 94vw);
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 24px;
+    padding: 28px;
+    background: linear-gradient(165deg, rgba(16, 12, 38, 0.92), rgba(7, 9, 24, 0.96));
+    border: 1px solid rgba(192, 132, 252, 0.52);
+    box-shadow: 0 24px 72px rgba(126, 34, 206, 0.42);
+    text-align: center;
+    position: relative;
+}
+.story-cast-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 10px;
+    margin: 14px 0 18px;
+    flex-wrap: wrap;
+}
+.story-cast-row img {
+    height: 112px;
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.7));
+    animation: storyFloat 3.4s ease-in-out infinite;
+}
+.story-cast-row img.story-ghost {
+    height: 132px;
+    filter: drop-shadow(0 0 22px rgba(168, 85, 247, 0.9));
+    animation: storyFloat 2.6s ease-in-out infinite reverse;
+}
+.story-cast-row img.story-plane {
+    height: 82px;
+}
+@keyframes storyFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-9px); }
+}
+.story-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 660px;
+    margin: 0 auto 22px;
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: #e2e8f0;
+}
+.story-line {
+    opacity: 0;
+    transform: translateY(12px);
+    animation: storyReveal 0.8s ease forwards;
+}
+.story-line:nth-child(2) { animation-delay: 0.8s; }
+.story-line:nth-child(3) { animation-delay: 1.7s; }
+.story-line:nth-child(4) { animation-delay: 2.6s; }
+.story-line.accent {
+    color: #f0abfc;
+    font-weight: 800;
+}
+@keyframes storyReveal {
+    to { opacity: 1; transform: translateY(0); }
+}
+.story-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* Character & Aircraft 3D Hangar Selection Layout */
+.hangar-layout {
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 18px;
+    align-items: stretch;
+}
+@media (max-width: 780px) {
+    .hangar-layout { grid-template-columns: 1fr; }
+}
+.preview-stage-card {
+    border-radius: 18px;
+    background: radial-gradient(circle at 50% 40%, rgba(88, 28, 135, 0.42), rgba(10, 16, 36, 0.92));
+    border: 1px solid rgba(192, 132, 252, 0.45);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+}
+.preview-canvas {
+    width: 100%;
+    height: 250px;
+    display: block;
+    cursor: grab;
+    border-radius: 12px;
+}
+.preview-canvas:active { cursor: grabbing; }
+.preview-hint {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    margin-top: 4px;
+}
+.preview-details {
+    width: 100%;
+    text-align: center;
+    margin-top: 10px;
+}
+.preview-details h3 {
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #f8fafc;
+}
+.preview-role {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #e879f9;
+    letter-spacing: 0.8px;
+}
+.preview-desc {
+    font-size: 0.8rem;
+    color: #cbd5e1;
+    margin-top: 6px;
+    line-height: 1.4;
+}
+.preview-perk {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    color: #bae6fd;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.selector-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+.selector-card {
+    border-radius: 16px;
+    padding: 12px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 2px solid rgba(148, 163, 184, 0.25);
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+}
+.selector-card:hover {
+    transform: translateY(-3px);
+    border-color: #a855f7;
+}
+.selector-card.selected {
+    border-color: #fde047;
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.42);
+    background: rgba(30, 22, 62, 0.88);
+}
+.selector-card.locked {
+    opacity: 0.65;
+    filter: grayscale(0.55);
+}
+.selector-card img {
+    height: 112px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    margin-bottom: 6px;
+}
+.selector-card .sel-name {
+    font-size: 0.96rem;
+    font-weight: 900;
+    color: #ffffff;
+}
+.selector-card .sel-sub {
+    font-size: 0.72rem;
+    color: #c4b5fd;
+    margin-top: 2px;
+}
+.sel-lock-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(248, 113, 113, 0.6);
+    font-size: 0.66rem;
+    font-weight: 800;
+    color: #fecaca;
+}
+.sel-equipped-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #22c55e, #10b981);
+    color: #052e16;
+    font-size: 0.64rem;
+    font-weight: 900;
+}
+
+.stat-bars {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 8px;
+}
+.stat-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.66rem;
+    font-weight: 800;
+    color: #cbd5e1;
+}
+.stat-row span { min-width: 58px; text-align: left; }
+.stat-track {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+}
+.stat-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #38bdf8, #a855f7);
+}
+
+/* Bad Ending Ghost Jumpscare */
+.caught-ghost-art {
+    width: 165px;
+    height: auto;
+    display: block;
+    margin: 4px auto 10px;
+    filter: drop-shadow(0 0 28px rgba(168, 85, 247, 0.95));
+    animation: ghostJumpscare 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes ghostJumpscare {
+    0% { transform: scale(0.35) rotate(-8deg); opacity: 0; }
+    65% { transform: scale(1.16) rotate(4deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* Good Ending Hero Celebration */
+.ending-good-art {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 12px;
+    margin: 8px 0 12px;
+}
+.ending-good-art img {
+    height: 98px;
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 0 20px rgba(251, 191, 36, 0.7));
+}
+
+/* Next Destination Banner on Level Complete */
+.next-dest-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 10px 0 14px;
+    padding: 10px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(88, 28, 135, 0.34), rgba(15, 23, 42, 0.9));
+    border: 1px solid rgba(192, 132, 252, 0.55);
+    text-align: left;
+}
+.next-dest-card img {
+    width: 68px;
+    height: 82px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    flex-shrink: 0;
+}
+.next-dest-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.next-dest-label {
+    font-size: 0.64rem;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    color: #e879f9;
+}
+.next-dest-info strong {
+    font-size: 1.05rem;
+    color: #fde047;
+}
+.next-dest-info small {
+    font-size: 0.74rem;
+    color: #cbd5e1;
+    line-height: 1.3;
+}
+
+/* Ghost-Caught Horror Death Sub-message */
+.caught-submsg {
+    text-align: center;
+    color: #fecaca;
+    font-size: 0.88rem;
+    font-weight: 700;
+    margin: 6px 0 10px;
+    line-height: 1.4;
+}
+.modal-panel.gameover.caught-mode {
+    border-color: rgba(192, 132, 252, 0.85);
+    background: linear-gradient(165deg, rgba(38, 10, 56, 0.96) 0%, rgba(16, 6, 28, 0.98) 100%);
+    box-shadow: 0 24px 72px rgba(168, 85, 247, 0.45);
+}
+
+/* ==================== CHAPTER 1 & CHAPTER 2 LEVEL SELECT ==================== */
+.chapter-section {
+    margin-bottom: 20px;
+}
+.chapter-section.ch2-wrap {
+    padding-top: 16px;
+    border-top: 1px solid rgba(34, 211, 238, 0.35);
+}
+.chapter-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(168, 85, 247, 0.45);
+}
+.chapter-header.ch2 {
+    border-color: rgba(34, 211, 238, 0.65);
+    background: linear-gradient(90deg, rgba(8, 30, 54, 0.88), rgba(46, 16, 78, 0.88));
+}
+.chapter-header h3 {
+    font-size: 1.05rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: #f8fafc;
+}
+.chapter-header small {
+    color: #cbd5e1;
+    font-size: 0.78rem;
+}
+.chapter-tag {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #a855f7, #6d28d9);
+    color: #ffffff;
+    font-size: 0.66rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+.chapter-tag.ch2 {
+    background: linear-gradient(135deg, #06b6d4, #2563eb);
+}
+.chapter-new-pill, .card-new-badge {
+    margin-left: auto;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f43f5e, #fbbf24);
+    color: #1a0812;
+    font-size: 0.64rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    box-shadow: 0 0 12px rgba(244, 63, 94, 0.65);
+}
+.card-new-badge {
+    position: absolute;
+    top: 8px;
+    left: 62px;
+    margin-left: 0;
+}
+.levels-grid-ch2 {
+    grid-template-columns: repeat(3, 1fr);
+}
+@media (max-width: 640px) {
+    .levels-grid-ch2 { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Chapter 2 HUD Fragment Chip & Screen Glitch Effect */
+.hud-frag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(8, 30, 52, 0.85);
+    border: 1px solid rgba(34, 211, 238, 0.75);
+    font-size: 0.7rem;
+    font-weight: 900;
+    color: #cffafe;
+}
+.hud-frag-chip strong { color: #22d3ee; }
+.summary-box strong.cyan { color: #22d3ee; }
+
+.fx-vignette.glitch {
+    box-shadow: inset 0 0 100px rgba(34, 211, 238, 0.52), inset 0 0 50px rgba(244, 63, 94, 0.45);
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(34, 211, 238, 0.06) 0px,
+        rgba(34, 211, 238, 0.06) 2px,
+        transparent 2px,
+        transparent 6px
+    );
+    animation: glitchFlicker 0.16s steps(2) infinite;
+}
+@keyframes glitchFlicker {
+    0% { opacity: 0.85; transform: translateX(0); }
+    50% { opacity: 1; transform: translateX(3px); }
+    100% { opacity: 0.75; transform: translateX(-2px); }
+}
+
+/* Level 16 Flight 404 Cinematic Final Ending */
+.ending404-backdrop {
+    background: #000000;
+    z-index: 40;
+}
+.ending404-panel {
+    max-width: 680px;
+    width: 92vw;
+    text-align: center;
+    padding: 30px 24px;
+    border-radius: 22px;
+    background: radial-gradient(circle at 50% 25%, rgba(28, 12, 54, 0.75), #000000 72%);
+    border: 1px solid rgba(34, 211, 238, 0.42);
+    box-shadow: 0 0 80px rgba(168, 85, 247, 0.35);
+}
+.ending404-radio-tag {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(244, 63, 94, 0.65);
+    color: #fda4af;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+.ending404-plane {
+    width: 210px;
+    max-width: 75%;
+    margin: 6px auto 14px;
+    display: block;
+    filter: drop-shadow(0 0 28px rgba(34, 211, 238, 0.6));
+    animation: storyFloat 3.6s ease-in-out infinite;
+}
+.ending404-quote {
+    font-size: clamp(1rem, 2.5vw, 1.32rem);
+    font-style: italic;
+    color: #e2e8f0;
+    margin-bottom: 16px;
+}
+.ending404-blackout {
+    padding: 16px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.85);
+    border: 1px solid rgba(192, 132, 252, 0.55);
+}
+.ending404-blackout h2 {
+    font-size: clamp(1.2rem, 3.2vw, 1.75rem);
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #22d3ee;
+    text-shadow: 0 0 20px rgba(34, 211, 238, 0.8);
+}
+.ending404-blackout p {
+    color: #c4b5fd;
+    font-size: 0.82rem;
+    margin-top: 4px;
+}
