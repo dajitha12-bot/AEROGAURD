@@ -4,7 +4,10 @@ from datetime import datetime
 from flask import Flask, jsonify, render_template, request
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "database.db")
+if os.environ.get("VERCEL"):
+    DB_PATH = "/tmp/database.db"
+else:
+    DB_PATH = os.path.join(BASE_DIR, "database.db")
 
 app = Flask(
     __name__,
